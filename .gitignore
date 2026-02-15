@@ -1,0 +1,11 @@
+node_modules/
+.pythonlibs/
+__pycache__/
+*.pyc
+dist/
+.vite/
+*.egg-info/
+.env
+backend/uploads/
+backend/outputs/
+test_image.png
