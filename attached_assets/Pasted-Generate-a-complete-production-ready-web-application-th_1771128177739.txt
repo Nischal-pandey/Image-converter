@@ -1,0 +1,87 @@
+Generate a complete, production-ready web application that is an Image Type Converter built with a Python backend and a modern, polished frontend. Deliver all code, config, and instructions. Requirements (be explicit and implement them):
+
+Backend (Python)
+
+Use FastAPI + Uvicorn for the API.
+
+Python 3.11-compatible code, packaged with a requirements.txt and a Dockerfile.
+
+Endpoints:
+
+POST /api/convert — accepts multipart form upload(s) (single or multiple images), target format (png, jpeg, webp, avif, tiff), optional quality/compression settings, optional resize width/height (preserve aspect ratio if one dim provided), and option to preserve metadata.
+
+GET /api/health — simple health check.
+
+Implement server-side image processing using Pillow (and imageio/pillow-avif-plugin if needed for AVIF) with robust error handling, file-size limits (e.g., 20MB), and MIME/type validation.
+
+Convert images streamingly where possible and avoid loading huge files fully into memory (use aiofiles and streaming responses when returning converted images).
+
+Support converting multiple images in a single request and return a zip when more than one file requested.
+
+Return clear JSON responses for errors and for success (including download URLs for converted file(s), size in bytes, original format, new format).
+
+Add logging, input validation with Pydantic, and CORS configured to allow the frontend.
+
+Include unit tests for conversion logic (use pytest) and an integration test that hits /api/convert with a small test image.
+
+Provide a docker-compose.yml example that runs the API.
+
+Frontend (polished UI)
+
+Use React + Vite with TypeScript.
+
+Styling with Tailwind CSS and sensible, modern layout (centered card, soft shadows, rounded corners). Provide an aesthetic, minimal visual design (mobile-first, responsive).
+
+UI features:
+
+Drag-and-drop area and a fallback file picker that accepts multiple images.
+
+Thumbnail previews of uploaded images (with filename, original format, size).
+
+Select target format dropdown (png, jpeg, webp, avif, tiff) and quality slider (0-100), optional resize inputs (width/height) and a checkbox "preserve metadata".
+
+Convert button that uploads to backend with progress indicator (per-file progress and overall progress). Disable controls during conversion.
+
+After conversion, show download buttons for each converted image and a single "Download All (.zip)" button if multiple.
+
+Show useful error messages (file too large, unsupported type, backend error).
+
+Accessibility: keyboard navigable, aria labels for key controls.
+
+Nice touches: toast notifications for success/error, drag-and-drop highlight, file size display, image dimensions display, and an option to open the converted image in a new tab.
+
+The frontend should talk to the backend API endpoints above; include environment config for API base URL.
+
+Developer ergonomics & docs
+
+Provide a README.md at repo root with:
+
+Setup steps for local dev (install Python deps, run backend, run frontend).
+
+How to build and run with Docker/Docker Compose.
+
+Notes on AVIF support and any optional native dependencies.
+
+Production deployment recommendations (reverse proxy, HTTPS, file storage recommendations).
+
+Provide a Makefile with common tasks (run-dev, build, test, lint).
+
+Include ESLint + Prettier config and a minimal GitHub Actions workflow that runs tests and lints for both backend and frontend.
+
+Implementation quality
+
+Well-structured project layout for both backend and frontend with clear separation of concerns.
+
+Clean, idiomatic Python and TypeScript/React code with comments where non-obvious.
+
+Secure by default: validate inputs, limit accepted MIME types, limit file sizes, and sanitize filenames.
+
+Use async endpoints and non-blocking I/O for uploads/downloads.
+
+Provide clear error handling and user-facing messages.
+
+Keep the UI code as a single-page app that can be served separately or statically.
+
+Deliverable format
+
+Return the full code tree: backend files, frontend files, configs, Dockerfile(s), docker-compose, tests, and README — organized and ready to run. Include example curl commands demonstrating single-file and multi-file conversions and example React env variables.
