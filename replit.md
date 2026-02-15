@@ -1,47 +1,47 @@
-# Image Type Converter
+# Image Type Converter - Project Documentation
 
-## Overview
-A web application for converting images between formats (PNG, JPEG, WebP, AVIF, TIFF). Built with a FastAPI Python backend and React + TypeScript + Tailwind CSS frontend.
+## File Structure
+The project follows a modern decoupled architecture:
 
-## Architecture
-- **Backend**: FastAPI + Uvicorn (port 8000), image processing via Pillow
-- **Frontend**: React + Vite + TypeScript + Tailwind CSS v4 (port 5000)
-- Frontend proxies `/api` requests to the backend via Vite config
-
-## Project Structure
-```
-backend/
-  app/
-    __init__.py
-    main.py        - FastAPI app with endpoints
-    converter.py   - Image conversion logic using Pillow
-    config.py      - Constants and configuration
-  tests/
-frontend/
-  src/
-    App.tsx         - Main application component
-    api.ts          - API client functions
-    types.ts        - TypeScript type definitions
-    components/
-      DropZone.tsx          - Drag-and-drop file upload
-      FilePreview.tsx       - Uploaded file thumbnails
-      ConversionSettings.tsx - Format/quality/resize options
-      ResultsPanel.tsx      - Download converted files
-      Toast.tsx             - Toast notifications
-run.sh              - Script to start both backend and frontend
+```text
+/                       # Root directory
+├── backend/            # Python FastAPI Backend
+│   ├── app/            # Application source code
+│   │   ├── config.py   # Global settings & limits
+│   │   ├── converter.py# Image processing (Pillow)
+│   │   └── main.py     # API Endpoints & UUID management
+│   ├── uploads/        # Temporary storage for uploads (auto-created)
+│   └── outputs/        # Temporary storage for conversions (auto-created)
+├── frontend/           # React + TypeScript Frontend
+│   ├── src/            # Source code
+│   │   ├── components/ # Reusable UI components
+│   │   ├── api.ts      # Backend communication logic
+│   │   ├── App.tsx     # Main application shell
+│   │   └── types.ts    # Shared TypeScript interfaces
+│   ├── vite.config.ts  # Build and proxy configuration
+│   └── tailwind.config.js # Styling configuration (v4)
+├── run.sh              # Unified startup script
+└── replit.md           # Project architecture documentation
 ```
 
-## API Endpoints
-- `GET /api/health` - Health check
-- `POST /api/convert` - Convert images (multipart form: files, target_format, quality, resize_width, resize_height, preserve_metadata)
-- `GET /api/download/{file_id}` - Download converted image
-- `POST /api/download-zip` - Download multiple files as zip
+## How to Connect (Frontend to Backend)
+The application uses a **Proxy Pattern** for local development and a direct URL approach for production:
 
-## Key Notes
-- TypeScript uses `verbatimModuleSyntax: true` - all type imports MUST use `import type`
-- Tailwind CSS v4 with `@tailwindcss/vite` plugin
-- Max upload: 20MB per file
-- Supported formats: PNG, JPEG, WebP, AVIF, TIFF (input also accepts BMP, GIF)
+1.  **Development Proxy**: 
+    - The `frontend/vite.config.ts` defines a proxy rule: `'/api' -> 'http://localhost:8000'`.
+    - This allows the React app to call `/api/convert` without dealing with CORS or full URLs locally.
+    - `run.sh` starts the backend on port 8000 and the frontend on port 5000 simultaneously.
 
-## Recent Changes
-- Initial build: Feb 15, 2026
+2.  **API Client**:
+    - `frontend/src/api.ts` handles all HTTP requests using `XMLHttpRequest` (for progress tracking) and `fetch`.
+    - It uses relative paths (`/api/...`) which Vite resolves to the backend during development.
+
+3.  **Production Deployment**:
+    - The `replit.deploy` config builds the frontend and serves it.
+    - In production, the backend and frontend are often served from the same origin or via an environment variable.
+
+## Technical Flow
+1.  **Selection**: User selects/drags images in `DropZone.tsx`.
+2.  **Upload**: `App.tsx` calls `convertImages` in `api.ts`.
+3.  **Processing**: FastAPI receives the multipart form, `converter.py` uses Pillow to transform the image, and a UUID is generated.
+4.  **Download**: The frontend receives download URLs for the processed files.
